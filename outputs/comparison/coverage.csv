@@ -1,0 +1,13 @@
+﻿unit,method,subset,n,share,disagree_roberta,disagree_parlasent
+passage,lexicon,all,9572,1.0,3371,5246
+passage,lexicon,matched,2698,0.28186376932720436,1513,886
+passage,lexicon,unmatched,6874,0.7181362306727956,1858,4360
+passage,lsd,all,9572,1.0,4597,3542
+passage,lsd,matched,7452,0.778520685332219,4349,2604
+passage,lsd,unmatched,2120,0.22147931466778104,248,938
+statement,lexicon,all,15376,1.0,5771,9139
+statement,lexicon,matched,3243,0.21091311134235172,1799,984
+statement,lexicon,unmatched,12133,0.7890868886576483,3972,8155
+statement,lsd,all,15376,1.0,7145,5898
+statement,lsd,matched,11206,0.7287981269510926,6392,3780
+statement,lsd,unmatched,4170,0.2712018730489074,753,2118

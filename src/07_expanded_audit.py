@@ -22,13 +22,6 @@ EVALUATION = re.compile(
     re.I,
 )
 AMBIGUOUS = re.compile(r"\b(?:not|never|hardly|neither|if|whether|although|however)\b", re.I)
-CONTEXT_PROMPTS = (
-    ("This proposal is effective.", "less_positive"),
-    ("This proposal is ineffective.", "more_positive"),
-    ("We believe this approach is worthwhile.", "less_positive"),
-    ("We believe this approach is harmful.", "more_positive"),
-    ("Overall, this plan is satisfactory.", "less_positive"),
-)
 
 
 def negation_candidate(row):
@@ -48,20 +41,6 @@ def negation_candidate(row):
                 expected_direction="less_positive" if match["positive"] else "more_positive")
 
 
-def context_case(row, index):
-    """Supply an evaluative clause when safe direct edits are scarce."""
-    clause, direction = CONTEXT_PROMPTS[index]
-    source = row["text"].strip()
-    prefix = source + (" " if source.endswith((".", "?", "!")) else ". ")
-    end = len(prefix) + clause.index(" is ") + 3
-    original = prefix + clause
-    return dict(document_id=row["document_id"], passage_id=row["passage_id"], party=row["party"],
-                year=row["year"], page=row["page"], case_type="constructed_clause_with_source_context",
-                source_text=row["text"], original=original,
-                altered=original[:end] + " not" + original[end:], edit_offset=end,
-                edit_text=" not", cue=clause, expected_direction=direction)
-
-
 def negation_audit(rows, seed):
     by_document = defaultdict(list)
     candidates = defaultdict(list)
@@ -78,18 +57,9 @@ def negation_audit(rows, seed):
         picks = [r for pair in zip(*queues.values()) for r in pair][:5]
         used = {r["passage_id"] for r in picks}
         picks.extend([r for r in pool if r["passage_id"] not in used][:5 - len(picks)])
-        used = {r["passage_id"] for r in picks}
-        direct = len(picks)
-        context = sorted(
-            (r for r in group if r["passage_id"] not in used and 15 <= int(r["word_count"]) <= 60
-             and int(r["text"].count("\n")) <= 1),
-            key=lambda r: seed(r["passage_id"]),
-        )
-        picks.extend(context_case(r, i) for i, r in enumerate(context[:5-direct]))
         sample.extend(picks)
         coverage.append(dict(document_id=doc, party=group[0]["party"], year=group[0]["year"],
-                             eligible_direct=len(pool), direct_selected=direct,
-                             constructed_context_selected=len(picks)-direct, selected=len(picks), target=5,
+                             eligible_direct=len(pool), direct_selected=len(picks), selected=len(picks), target=5,
                              less_positive=sum(r["expected_direction"] == "less_positive" for r in picks),
                              more_positive=sum(r["expected_direction"] == "more_positive" for r in picks)))
     write(DEST / "negation_coverage.csv", coverage)
@@ -115,14 +85,13 @@ def negation_audit(rows, seed):
     write(DEST / "negation_cases.csv", results)
     counts = []
     for method in ("lexicon", "roberta"):
-        for case_type in ("direct_source_edit", "constructed_clause_with_source_context"):
-            for direction in ("all", "less_positive", "more_positive"):
-                subset = [r for r in results if r["method"] == method and r["case_type"] == case_type
-                          and (direction == "all" or r["expected_direction"] == direction)]
-                counts.append(dict(method=method, case_type=case_type, expected_direction=direction,
-                                   cases=len(subset), correct_direction=sum(r["matches_direction"] for r in subset),
-                                   unchanged=sum(r["movement"] == "unchanged" for r in subset),
-                                   flips=sum(r["original_label"] != r["altered_label"] for r in subset)))
+        for direction in ("all", "less_positive", "more_positive"):
+            subset = [r for r in results if r["method"] == method
+                      and (direction == "all" or r["expected_direction"] == direction)]
+            counts.append(dict(method=method, case_type="direct_source_edit", expected_direction=direction,
+                               cases=len(subset), correct_direction=sum(r["matches_direction"] for r in subset),
+                               unchanged=sum(r["movement"] == "unchanged" for r in subset),
+                               flips=sum(r["original_label"] != r["altered_label"] for r in subset)))
     write(DEST / "negation_summary.csv", counts)
 
 

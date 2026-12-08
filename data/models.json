@@ -9,6 +9,15 @@
       "pytorch_model.bin": "4d24a3e32a88ed1c4e5b789fc6644e2e767500554e954b27dccf52a8e762cbae"
     }
   },
+  "parlasent": {
+    "repository": "classla/xlm-r-parlasent",
+    "revision": "a04de0259fcc3bc32a2f27bd1fe83898eb6aa952",
+    "files": {
+      "config.json": "c88c036955a6c70a0033c8fa54cbb604d01d690ad8782148e3ddfac7e25adf86",
+      "tokenizer.json": "4c08c80d1df11b82ada2fd707562f86a9ebd5b7de04f51ebd2b49f2cd5906d00",
+      "model.safetensors": "0cb3da3c754a4adc7258efaff152055930c76e5fb6dc551dc546e9824f3a6334"
+    }
+  },
   "topics": {
     "repository": "manifesto-project/manifestoberta-xlm-roberta-56policy-topics-sentence-2023-1-1",
     "revision": "9a0fbb32b8e838a0f11d4649e675683a09833b26",

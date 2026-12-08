@@ -49,10 +49,6 @@ def make_cases(rows):
         for row in named[:PER_DOCUMENT]:
             altered = PARTIES.sub(lambda m: "Congress" if m[0].lower() == "bjp" else "BJP", row["text"])
             cases.append((document, row["passage_id"], "party_name_swap", 0, row["text"], altered))
-    for i, phrase in enumerate(("the scheme is effective", "the reform is successful",
-                                "the service is reliable", "the outcome is satisfactory"), 1):
-        text = phrase.capitalize() + "."
-        cases.append(("constructed", f"negation-{i}", "negation", 0, text, text.replace(" is ", " is not ")))
     return cases
 
 

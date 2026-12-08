@@ -30,8 +30,14 @@ def main():
     topic_inputs = [unit for passage in passages for unit in segments(passage)]
     assignments = classify_topics(topic_inputs)
     by_passage = defaultdict(Counter)
+    statements = []
     for row, topic in zip(topic_inputs, assignments, strict=True):
-        by_passage[row["passage_id"]][topic] += 1
+        passage_id = row["passage_id"]
+        counts = by_passage[passage_id]
+        counts[topic] += 1
+        statements.append(dict(row, segment_id=f"{passage_id}-s{counts.total():03d}",
+                               words=len(WORDS.findall(row["text"])), topic_label=topic))
+    write(OUTPUTS / "topic_segments.csv", statements)
     write(
         OUTPUTS / "passage_topics.csv",
         [

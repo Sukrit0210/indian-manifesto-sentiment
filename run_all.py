@@ -46,6 +46,11 @@ STEPS = [
     "05_plot.py",
     "06_audit_sensitivity.py",
     "07_expanded_audit.py",
+    "08_score_four_methods.py",
+    "09_compare_methods.py",
+    "10_robustness.py",
+    "11_validation.py",
+    "12_plot_comparisons.py",
 ]
 
 
@@ -71,6 +76,7 @@ def main():
             command.append("--no-third-model")
         print(f"Running {script}", flush=True)
         subprocess.run(command, cwd=ROOT, check=True)
+    print(f"Completed stages {args.start} through {args.stop}. See {ROOT / 'outputs'}")
 
 
 if __name__ == "__main__":
